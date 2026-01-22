@@ -28,6 +28,10 @@ function displayProducts() {
   document.getElementById('blackCoffee').innerHTML = 'Black Coffee: ' + products.blackCoffee.stock
   document.getElementById('muffin').innerHTML = 'Muffin: ' + products.muffin.stock
   document.getElementById('eggs').innerHTML = 'Eggs: ' + products.eggs.stock
+  if (products.whiteCoffee.stock === 0) { document.getElementById('whiteCoffee').style.color = 'red' }
+  if (products.blackCoffee.stock === 0) { document.getElementById('blackCoffee').style.color = 'red' }
+  if (products.muffin.stock === 0) { document.getElementById('muffin').style.color = 'red' }
+  if (products.eggs.stock === 0) { document.getElementById('eggs').style.color = 'red' }
 }
 
 displayProducts()
@@ -36,7 +40,7 @@ displayProducts()
 let customer = {
   order: []
 }
-
+let ccash = ''
 let minOrderSize = 1
 let maxOrderSize = 5
 
@@ -56,7 +60,9 @@ function generateCustomerOrder() {
     // console.log(productName)
   }
   customer.order = newOrder
+  ccash = getRandomInt(9, 20)
   displayCustomerOrder()
+  displayCustomersCash()
 }
 
 function displayCustomerOrder() {
@@ -73,6 +79,11 @@ function displayCash() {
 }
 displayCash()
 
+function displayCustomersCash() {
+  document.getElementById('customersCash').innerHTML = "Customer's cash: " + ccash
+}
+displayCustomersCash()
+
 function fillOrder() {
   // make a avariable to keep track of our sale total
   // loop through the customer order array
@@ -81,24 +92,37 @@ function fillOrder() {
   // add the sale total to our Cash
   // clear the customer order
   // display the new totals + other things
-
+  
   let saleTotal = 0
-
+  
+  // get the sale total and check if the customer has enough money to pay before proceeding
   for (let i = 0; i < customer.order.length; i++) {
     let productName = customer.order[i]
     if (products[productName].stock > 0 ) {
-      products[productName].stock--
       saleTotal += products[productName].price
-    } else {
-      alert("I'm sorry, we're out of " + productName)
     }
   }
+  if (ccash >= saleTotal) { 
+    for (let i = 0; i < customer.order.length; i++) {
+      let productName = customer.order[i]
+      if (products[productName].stock > 0 ) {
+        products[productName].stock--
+        // saleTotal += products[productName].price
+      } else {
+        alert("I'm sorry, we're out of " + productName)
+      }
+    }
+    cash += saleTotal
+  } else {
+    alert("We cannot sell to this customer as they don't have enough money to pay!")
+  }
 
-  cash += saleTotal
   customer.order = []
+  ccash = ''
   displayProducts()
   displayCash()
   displayCustomerOrder()
+  displayCustomersCash()
 }
 
 document.getElementById('fillOrder').onclick = fillOrder
