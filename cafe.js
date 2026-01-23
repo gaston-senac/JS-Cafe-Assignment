@@ -21,7 +21,6 @@ let products = {
   }
 }
 
-// console.log(products)
 
 function displayProducts() {
   document.getElementById('whiteCoffee').innerHTML = 'White Coffee: ' + products.whiteCoffee.stock
@@ -34,7 +33,7 @@ function displayProducts() {
   if (products.eggs.stock === 0) { document.getElementById('eggs').style.color = 'red' }
 }
 
-displayProducts()
+
 
 // Customers
 let customer = {
@@ -66,23 +65,22 @@ function generateCustomerOrder() {
 }
 
 function displayCustomerOrder() {
-  document.getElementById('customerOrder').innerHTML = "Customer order: " + customer.order
+  document.getElementById('customerOrder').innerHTML = "Customer's order: " + customer.order.join(', ')
 }
 
-document.getElementById('customerButton').onclick = generateCustomerOrder
 
 // Transactions
 let cash = 0
 
 function displayCash() {
-  document.getElementById('cash').innerHTML = 'Cash: ' + cash
+  document.getElementById('cash').innerHTML = 'Cash: $' + cash
 }
-displayCash()
+
 
 function displayCustomersCash() {
-  document.getElementById('customersCash').innerHTML = "Customer's cash: " + ccash
+  document.getElementById('customersCash').innerHTML = "Customer's cash: $" + ccash
 }
-displayCustomersCash()
+
 
 function fillOrder() {
   // make a avariable to keep track of our sale total
@@ -125,7 +123,6 @@ function fillOrder() {
   displayCustomersCash()
 }
 
-document.getElementById('fillOrder').onclick = fillOrder
 
 // Utilities
 function getRandomInt(min, max) {
@@ -135,5 +132,31 @@ function getRandomInt(min, max) {
 }
 
 // console.log(getRandomInt(3, 123))
-generateCustomerOrder()
+
+displayProducts()
+displayCash()
+// generateCustomerOrder()
+// displayCustomersCash()
+document.getElementById('customerButton').onclick = generateCustomerOrder
+document.getElementById('fillOrder').onclick = fillOrder
 console.log(customer.order)
+
+
+// Restock
+function restock(productName) {
+  console.log('Restocking: ' + productName)
+  products[productName].stock++
+  // products.whiteCoffee.stock++
+  displayProducts()
+}
+// document.getElementById('wcrestock').onclick = restock
+// document.getElementById('wcrestock').onclick = restock(whiteCoffee)
+document.getElementById('wcrestock').addEventListener('click', function() {restock('whiteCoffee')})
+document.getElementById('brestock').addEventListener('click', function() {restock('blackCoffee')})
+document.getElementById('mrestock').addEventListener('click', function() {restock('muffin')})
+document.getElementById('erestock').addEventListener('click', function() {restock('egg')})
+
+// onclick calls restock function with the correct product name to increment stock of that particular product
+document.getElementById('erestock').addEventListener('click', function() {restock('eggs')})
+
+
