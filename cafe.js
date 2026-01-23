@@ -5,19 +5,23 @@ let products = {
 
   whiteCoffee: {
     stock: 4,
-    price: 4
+    price: 4,
+    wholesaleCost: 2
   },
   blackCoffee: {
     stock: 7,
-    price: 3.5
+    price: 3.5,
+    wholesaleCost: 1.5
   },
   muffin: {
     stock: 5,
-    price: 8.5
+    price: 8.5,
+    wholesaleCost: 4
   },
   eggs: {
     stock: 1,
-    price: 12.5
+    price: 12.5,
+    wholesaleCost: 8
   }
 }
 
@@ -27,10 +31,10 @@ function displayProducts() {
   document.getElementById('blackCoffee').innerHTML = 'Black Coffee: ' + products.blackCoffee.stock
   document.getElementById('muffin').innerHTML = 'Muffin: ' + products.muffin.stock
   document.getElementById('eggs').innerHTML = 'Eggs: ' + products.eggs.stock
-  if (products.whiteCoffee.stock === 0) { document.getElementById('whiteCoffee').style.color = 'red' }
-  if (products.blackCoffee.stock === 0) { document.getElementById('blackCoffee').style.color = 'red' }
-  if (products.muffin.stock === 0) { document.getElementById('muffin').style.color = 'red' }
-  if (products.eggs.stock === 0) { document.getElementById('eggs').style.color = 'red' }
+  if (products.whiteCoffee.stock === 0) { document.getElementById('whiteCoffee').style.color = 'red' } else { document.getElementById('whiteCoffee').style.color = 'black' }
+  if (products.blackCoffee.stock === 0) { document.getElementById('blackCoffee').style.color = 'red' } else { document.getElementById('blackCoffee').style.color = 'black' }
+  if (products.muffin.stock === 0) { document.getElementById('muffin').style.color = 'red' } else { document.getElementById('muffin').style.color = 'black' }
+  if (products.eggs.stock === 0) { document.getElementById('eggs').style.color = 'red' } else { document.getElementById('eggs').style.color = 'black' }
 }
 
 
@@ -39,9 +43,10 @@ function displayProducts() {
 let customer = {
   order: []
 }
-let ccash = ''
+let customer_cash = ''
 let minOrderSize = 1
 let maxOrderSize = 5
+let customer_ordered_eggs = false
 
 function generateCustomerOrder() {
   // get a random size for the order in a range, 1-5
@@ -59,9 +64,22 @@ function generateCustomerOrder() {
     // console.log(productName)
   }
   customer.order = newOrder
-  ccash = getRandomInt(9, 20)
+  customer_cash = getRandomInt(12, 30)
+
+  //I want a feature where if customers order eggs, they have to specify how they want them cooked: scrambled, fried, poached, etc- and then they must be given the correct kind of eggs.
+  if (customer.order.includes('eggs')) {
+    // show egg types
+    customer_ordered_eggs = true
+    document.getElementById('typeOfEggs').style.display = 'block'
+  } else {
+    // hide egg types
+    customer_ordered_eggs = false
+    document.getElementById('typeOfEggs').style.display = 'none'
+  }
   displayCustomerOrder()
   displayCustomersCash()
+  console.log(customer.order)
+  console.log('Customer ordered eggs: ' + customer_ordered_eggs)
 }
 
 function displayCustomerOrder() {
@@ -78,7 +96,7 @@ function displayCash() {
 
 
 function displayCustomersCash() {
-  document.getElementById('customersCash').innerHTML = "Customer's cash: $" + ccash
+  document.getElementById('customersCash').innerHTML = "Customer's cash: $" + customer_cash
 }
 
 
@@ -100,10 +118,20 @@ function fillOrder() {
       saleTotal += products[productName].price
     }
   }
-  if (ccash >= saleTotal) { 
+  if (customer_cash >= saleTotal) {
     for (let i = 0; i < customer.order.length; i++) {
       let productName = customer.order[i]
       if (products[productName].stock > 0 ) {
+        if (customer_ordered_eggs && productName === 'eggs') {
+          // if (products['eggs'].stock > 0) {
+            alert('Customer ordered eggs cooked: ' + document.querySelector('input[name=eggType]:checked').value)
+            // egg_ordered = document.querySelector('input[name="eggType"]').value
+            console.log('Eggs cooked: ' + document.querySelector('input[name=eggType]:checked').value)
+          // } else {
+          //   console.log('Eggs out of stock')
+          //   alert('Sorry, we are out of eggs!')
+          // }
+        }
         products[productName].stock--
         // saleTotal += products[productName].price
       } else {
@@ -111,16 +139,19 @@ function fillOrder() {
       }
     }
     cash += saleTotal
+    //I want a feature where if customers order eggs, they have to specify how they want them cooked: scrambled, fried, poached, etc- and then they must be given the correct kind of eggs.
   } else {
     alert("We cannot sell to this customer as they don't have enough money to pay!")
   }
 
   customer.order = []
-  ccash = ''
+  customer_ordered_eggs = false
+  customer_cash = ''
   displayProducts()
-  displayCash()
   displayCustomerOrder()
+  document.getElementById('typeOfEggs').style.display = 'none'
   displayCustomersCash()
+  displayCash()
 }
 
 
@@ -133,30 +164,43 @@ function getRandomInt(min, max) {
 
 // console.log(getRandomInt(3, 123))
 
+
+// Restock
+function restock(productName) {
+  // Restocking product
+  console.log('Restocking: ' + productName)
+  
+  // Substracting the money from our cash
+  let substractAmount = products[productName].wholesaleCost
+  console.log('Substracting $' + substractAmount)
+  if (substractAmount <= cash) {
+    products[productName].stock++
+    displayProducts()
+    cash = cash - substractAmount
+    displayCash()
+  } else {
+    alert("We don't have enough cash to restock " + productName + "!")
+  }
+}
+
+// // document.getElementById('wcrestock').onclick = restock
+// // document.getElementById('wcrestock').onclick = restock(whiteCoffee)
+document.getElementById('wcrestock').addEventListener('click', function() {restock('whiteCoffee')})
+document.getElementById('bcrestock').addEventListener('click', function() {restock('blackCoffee')})
+document.getElementById('mrestock').addEventListener('click', function() {restock('muffin')})
+document.getElementById('erestock').addEventListener('click', function() {restock('eggs')})
+
+
+
+// Main
 displayProducts()
 displayCash()
 // generateCustomerOrder()
 // displayCustomersCash()
 document.getElementById('customerButton').onclick = generateCustomerOrder
+// document.getElementById('orderEggsType').onclick = function() {
+//   let eggType = document.getElementById('eggType').value
+//   alert('Customer ordered eggs cooked: ' + eggType)
+// }
 document.getElementById('fillOrder').onclick = fillOrder
 console.log(customer.order)
-
-
-// Restock
-function restock(productName) {
-  console.log('Restocking: ' + productName)
-  products[productName].stock++
-  // products.whiteCoffee.stock++
-  displayProducts()
-}
-// document.getElementById('wcrestock').onclick = restock
-// document.getElementById('wcrestock').onclick = restock(whiteCoffee)
-document.getElementById('wcrestock').addEventListener('click', function() {restock('whiteCoffee')})
-document.getElementById('brestock').addEventListener('click', function() {restock('blackCoffee')})
-document.getElementById('mrestock').addEventListener('click', function() {restock('muffin')})
-document.getElementById('erestock').addEventListener('click', function() {restock('egg')})
-
-// onclick calls restock function with the correct product name to increment stock of that particular product
-document.getElementById('erestock').addEventListener('click', function() {restock('eggs')})
-
-

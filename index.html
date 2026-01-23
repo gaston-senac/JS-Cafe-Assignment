@@ -18,10 +18,18 @@
       <p id="eggs"></p><button class='button restock' id='erestock'>Restock</button>
       <p> ------ </p>
       <p id="customerOrder"></p>
+
+      <!-- I want a feature where if customers order eggs, they have to specify how they want them cooked: scrambled, fried, poached, etc- and then they must be given the correct kind of eggs. -->
+      <div id="typeOfEggs" style="display:none;">
+        <label for="scrambled"><input id="scrambled" type="radio" name="eggType" value="Scrambled">Scrambled</label>
+        <label for="fried"><input id="fried" type="radio" name="eggType" value="Fried">Fried</label>
+        <label for="poached"><input id="poached" type="radio" name="eggType" value="Poached">Poached</label>
+        <!-- <button type="submit" id="orderEggs">Submit</button> -->
+      </div>
+
       <p id="customersCash"></p>
       <p> ------ </p>
       <p id="cash"></p>
-
 
     </div>
 
