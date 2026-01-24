@@ -12,29 +12,67 @@
   <body>
     <h1>JavaScript Café</h1>
     <div class="container">
-      <p id="whiteCoffee"> </p><button class='button restock' id='wcrestock'>Restock</button>
-      <p id="blackCoffee"></p><button class='button restock' id='bcrestock'>Restock</button>
-      <p id="muffin"></p><button class='button restock' id='mrestock'>Restock</button>
-      <p id="eggs"></p><button class='button restock' id='erestock'>Restock</button>
-      <p> ------ </p>
-      <p id="customerOrder"></p>
-
-      <!-- I want a feature where if customers order eggs, they have to specify how they want them cooked: scrambled, fried, poached, etc- and then they must be given the correct kind of eggs. -->
-      <div id="typeOfEggs" style="display:none;">
-        <label for="scrambled"><input id="scrambled" type="radio" name="eggType" value="Scrambled">Scrambled</label>
-        <label for="fried"><input id="fried" type="radio" name="eggType" value="Fried">Fried</label>
-        <label for="poached"><input id="poached" type="radio" name="eggType" value="Poached">Poached</label>
-        <!-- <button type="submit" id="orderEggs">Submit</button> -->
+      <div class="item">
+        <div id="whiteCoffee"></div>
+        <div><button class='button restock' id='wcrestock'>Restock</button></div>
       </div>
 
-      <p id="customersCash"></p>
-      <p> ------ </p>
-      <p id="cash"></p>
+      <div class="item">
+        <div id="blackCoffee"></div>
+        <div><button class='button restock' id='bcrestock'>Restock</button></div>
+      </div>
+
+      <div class="item">
+        <div id="muffin"></div>
+        <div><button class='button restock' id='mrestock'>Restock</button></div>
+      </div>
+
+      <div class="item">
+        <div id="eggs"></div>
+        <div><button class='button restock' id='erestock'>Restock</button></div>
+      </div>
+      
+      <div class="container_customer">
+        <div class="customer_cash" id="customersCash"></div>
+        <div class="customer_order" id="customerOrder"></div>
+        <!-- I want a feature where if customers order eggs, they have to specify how they want them cooked: scrambled, fried, poached, etc- and then they must be given the correct kind of eggs. -->
+        <div class="customer_eggs" id="typeOfEggs" style="display:none;">
+          <label for="scrambled"><input id="scrambled" type="radio" name="eggType" value="Scrambled">Scrambled</label>
+          <label for="fried"><input id="fried" type="radio" name="eggType" value="Fried">Fried</label>
+          <label for="poached"><input id="poached" type="radio" name="eggType" value="Poached">Poached</label>
+          <!-- <button type="submit" id="orderEggs">Submit</button> -->
+        </div>
+      </div>
+
+
+
+      <div class="cash_container">
+        <div class="cash_left"></div>
+        <div class="cash_middle" id="cash"></div>
+        <div class="cash_right" id="refunds">
+          <input type="text" id="refund_amount" placeholder="$">
+          <button class='button refund_button' id='refund_button'>Refund</button>
+        </div>
+
+      </div>
+
+      <!-- Warning about the quality of our producst -->
+       <div class="warning" id="warning">
+        <p>Alert!</p>
+        <p>Be careful about the quality of the products served</p>
+       </div>
 
     </div>
 
     <button class='button' id='customerButton'>Generate Customer</button>
     <button class='button' id='fillOrder'>Fill Order</button>
+
+    <h3 id="transaction_history">Transaction History</h3>
+    <div class="history">
+      <div id="transactionHistory">
+        <!-- Transaction history will be displayed here -->
+      </div>
+    </div>
 
     <script src="cafe.js"></script>
   </body>

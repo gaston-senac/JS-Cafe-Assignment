@@ -78,7 +78,7 @@ function generateCustomerOrder() {
   }
   displayCustomerOrder()
   displayCustomersCash()
-  console.log(customer.order)
+  console.log('Customer order: ' + customer.order.join(', '))
   console.log('Customer ordered eggs: ' + customer_ordered_eggs)
 }
 
@@ -110,7 +110,10 @@ function fillOrder() {
   // display the new totals + other things
   
   let saleTotal = 0
-  
+  let leave_without_paying = false
+  let eggs_cooked = ''
+  let order_cancelled = false
+
   // get the sale total and check if the customer has enough money to pay before proceeding
   for (let i = 0; i < customer.order.length; i++) {
     let productName = customer.order[i]
@@ -118,35 +121,61 @@ function fillOrder() {
       saleTotal += products[productName].price
     }
   }
+  console.log('Pre-sale total: $' + saleTotal)
+
   if (customer_cash >= saleTotal) {
     for (let i = 0; i < customer.order.length; i++) {
       let productName = customer.order[i]
       if (products[productName].stock > 0 ) {
+        console.log('Product is in stock: ' + productName)
+
+        // check if eggs were ordered and get cooking style
         if (customer_ordered_eggs && productName === 'eggs') {
-          // if (products['eggs'].stock > 0) {
-            alert('Customer ordered eggs cooked: ' + document.querySelector('input[name=eggType]:checked').value)
-            // egg_ordered = document.querySelector('input[name="eggType"]').value
-            console.log('Eggs cooked: ' + document.querySelector('input[name=eggType]:checked').value)
-          // } else {
-          //   console.log('Eggs out of stock')
-          //   alert('Sorry, we are out of eggs!')
-          // }
+          eggs_cooked = document.querySelector('input[name=eggType]:checked').value
+          alert('Customer ordered eggs cooked: ' + eggs_cooked)
+          console.log('Eggs cooked: ' + eggs_cooked)
         }
         products[productName].stock--
-        // saleTotal += products[productName].price
       } else {
+        console.log('Product is OUT OF STOCK: ' + productName)
         alert("I'm sorry, we're out of " + productName)
+        // I want a feature where if you are out of one item in the customers order, they leave without paying!
+        leave_without_paying = true
       }
     }
+    if (leave_without_paying) {
+      alert("The customer is leaving without paying as we were out of an item in their order!")
+      saleTotal = 0
+    }
+    console.log('Final Sale Total: $' + saleTotal)
     cash += saleTotal
-    //I want a feature where if customers order eggs, they have to specify how they want them cooked: scrambled, fried, poached, etc- and then they must be given the correct kind of eggs.
   } else {
     alert("We cannot sell to this customer as they don't have enough money to pay!")
+    saleTotal = 0
+    order_cancelled = true
   }
 
+  // I want a history feature, where I can look back at the previous transactions.
+  if (order_cancelled) {
+    document.getElementById('transactionHistory').innerHTML += 'Order Cancelled! (customer did not have enough cash)<br>'
+  } else if (leave_without_paying) {
+    document.getElementById('transactionHistory').innerHTML += 'Out of stock (customer left without paying) | Customer Order: ' + customer.order.join(', ') + '<br>'
+  } else {
+    if (eggs_cooked) {
+      document.getElementById('transactionHistory').innerHTML += 'Sale Total: $' + saleTotal + ' | Customer Order: ' + customer.order.join(', ') + ' (eggs cooked: ' + eggs_cooked + ')<br>'
+    } else {
+      document.getElementById('transactionHistory').innerHTML += 'Sale Total: $' + saleTotal + ' | Customer Order: ' + customer.order.join(', ') + '<br>'
+    }
+  }
+  
+  // reset variables
   customer.order = []
+  leave_without_paying = false
   customer_ordered_eggs = false
   customer_cash = ''
+  order_cancelled = false
+
+  // display updates
   displayProducts()
   displayCustomerOrder()
   document.getElementById('typeOfEggs').style.display = 'none'
@@ -191,8 +220,40 @@ document.getElementById('mrestock').addEventListener('click', function() {restoc
 document.getElementById('erestock').addEventListener('click', function() {restock('eggs')})
 
 
+// Refund
+document.getElementById('refund_button').onclick = function() {
+  let refund_amount = parseFloat(document.getElementById('refund_amount').value)
+  if (isNaN(refund_amount) || refund_amount <= 0) {
+    alert('Please enter a valid refund amount greater than 0.')
+    return
+  }
+  cash -= refund_amount
+  displayCash()
+  console.log('Refunded amount: $-' + refund_amount)
+  document.getElementById('transactionHistory').innerHTML += 'Customer refunded! $-' + refund_amount + '<br>'
+  showWarging()
+  document.getElementById('refund_amount').value = ''
+}
+
+function showWarging() {
+  document.getElementById('warning').style.display = 'block'
+  setTimeout(function() {
+    document.getElementById('warning').style.display = 'none'
+  }, 3000)
+}
+
+
+// I want ambient busy cafe background sounds to play while you're on the webpage.
+function playCafeAmbience() {
+  let cafeAudio = new Audio('cafe-ambient-sound.mp3')
+  cafeAudio.loop = true
+  cafeAudio.volume = 0.6
+  cafeAudio.play()
+}
+
 
 // Main
+playCafeAmbience()
 displayProducts()
 displayCash()
 // generateCustomerOrder()
