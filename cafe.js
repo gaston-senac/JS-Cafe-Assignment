@@ -80,6 +80,7 @@ function generateCustomerOrder() {
   displayCustomersCash()
   console.log('Customer order: ' + customer.order.join(', '))
   console.log('Customer ordered eggs: ' + customer_ordered_eggs)
+  playCafeAmbience() // because Chrome will not autoplay audio without user interaction
 }
 
 function displayCustomerOrder() {
@@ -253,7 +254,7 @@ function playCafeAmbience() {
 
 
 // Main
-playCafeAmbience()
+// playCafeAmbience()
 displayProducts()
 displayCash()
 // generateCustomerOrder()
